@@ -33,6 +33,8 @@ module Garager
 
     def setup
       logger.info "Garage#setup"
+      # The relay must be driven high before the first press, or it sticks half-on
+      run "#{command} --hold"
       triggers.push([:status, :presumed_state, presumed])
       triggers.push([:status_image, :camera, capture])
     end
