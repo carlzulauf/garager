@@ -34,7 +34,7 @@ The first `image` build takes a while, because some packages are compiled under 
 
 `config/pi.json` is gitignored. It holds the wifi password in plaintext, so you can check it and fix typos by editing the file, along with other machine-specific settings. The password also ends up readable on the SD card, so treat the card and any built image as you would the password itself.
 
-`setup` also creates an admin user, which logs in over SSH with your key and uses its password for `sudo`. Only a hash of the admin password is stored. Root can't log in over SSH. To change the admin user or password later, run `nix run .#pi -- admin` and then `deploy`.
+`setup` also creates an admin user, which logs in over SSH with your key and can use `sudo` without a password. Its password is for logging in at the console. Only a hash of the admin password is stored. Root can't log in over SSH. To change the admin user or password later, run `nix run .#pi -- admin` and then `deploy`.
 
 The admin user's shell is fish, with direnv (and nix-direnv), podman, and common command-line tools installed. [dotbox](https://github.com/carlzulauf/dotbox) is built into the image at the version pinned in `flake.lock`. On first boot, before SSH starts, it's copied to `~/projects/dotbox` and its dotfiles are installed. Once the Pi is online, that copy is connected to GitHub so `git pull` works. To build with a newer dotbox, run `nix flake update dotbox`. Garager itself is cloned from GitHub into `~/projects/garager` once the Pi is online.
 
@@ -64,7 +64,7 @@ After pulling changes or editing `config/pi.json`, push them to the running Pi:
 nix run .#pi -- deploy
 ```
 
-`pubkey` and `deploy` ask for the admin password, which they use for `sudo` on the Pi.
+`pubkey` and `deploy` ask for the admin password, for Pis set up before `sudo` was passwordless. Once a Pi has passwordless `sudo`, press Enter at the prompt.
 
 `pubkey`, `logs` and `deploy` connect to `<hostname>.local` as the admin user. Pass a host or IP address as an extra argument to override it, e.g. `nix run .#pi -- logs 192.168.1.50`, or `user@host` to log in as a different user. You can also `ssh <admin>@garager.local` directly.
 

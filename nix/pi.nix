@@ -98,6 +98,9 @@ in
     openssh.authorizedKeys.keys = s.sshKeys;
     shell = pkgs.fish;
   };
+  # Admin logins are key-only, so sudo doesn't need to ask for a password too.
+  # Also lets tools run sudo over ssh, where there's no terminal to prompt on.
+  security.sudo.wheelNeedsPassword = false;
 
   programs.fish.enable = true;
   # Leave these to the dotbox fish config
