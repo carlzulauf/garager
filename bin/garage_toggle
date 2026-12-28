@@ -2,49 +2,14 @@
 
 # Toggles the garage door by pulsing the relay attached to a GPIO line.
 #
-#   garage_toggle          press the button: low for half a second, then high again
-#   garage_toggle --hold   only drive the line high (run once at startup)
-#
 # Requires libgpiod v2 (`gpioset`). The line defaults to GPIO17 (physical pin 11)
 # and can be changed with GARAGER_GPIO_LINE.
 #
-# The relay is active-low, and it must be driven high before anything else or
-# it sits half-on (relay LED dim) and ignores presses. gpioset releases the line
-# when it exits, which can leave it low, so a background gpioset keeps holding
-# the line high between presses. Its pid lives in GARAGER_RELAY_PIDFILE.
+# The relay is active-low: pull the line low for half a second to short the
+# garage door opener's terminals, then drive it high again and release it.
+# Released, the line becomes an input, and the pull-up keeps the relay's LED
+# off. The Pi's default pull-down would leave it dimly lit.
 
 set -euo pipefail
 
-line="${GARAGER_GPIO_LINE:-GPIO17}"
-pidfile="${GARAGER_RELAY_PIDFILE:-${RUNTIME_DIRECTORY:-/tmp}/garager-relay.pid}"
-
-# Stop the background gpioset holding the line, if there is one
-release() {
-  [[ -f "$pidfile" ]] || return 0
-  local pid
-  pid="$(cat "$pidfile")"
-  if [[ "$(cat "/proc/$pid/comm" 2>/dev/null)" == gpioset ]]; then
-    kill "$pid"
-    while kill -0 "$pid" 2>/dev/null; do sleep 0.05; done
-  fi
-  rm -f "$pidfile"
-}
-
-# Drive the line high and keep a gpioset running to hold it there
-hold_high() {
-  gpioset --consumer garager "$line=1" </dev/null >/dev/null 2>&1 &
-  echo $! >"$pidfile"
-  sleep 0.2
-  kill -0 "$(cat "$pidfile")" # fail if gpioset couldn't get the line
-}
-
-# Short the opener's terminals for half a second
-press() {
-  timeout 0.5 gpioset --consumer garager "$line=0" || [[ $? -eq 124 ]]
-}
-
-release
-if [[ "${1:-}" != "--hold" ]]; then
-  press
-fi
-hold_high
+exec gpioset --consumer garager --bias pull-up --toggle 500ms,0 "${GARAGER_GPIO_LINE:-GPIO17}=0"
