@@ -17,26 +17,6 @@ let
   s = piSettings;
   adminHome = config.users.users.${s.adminUser}.home;
   dotboxDir = "${adminHome}/projects/dotbox";
-
-  # Same nix-direnv as carlzulauf/dotbox nix/includes/defaults.nix. 3.2.0
-  # misbehaves when several tmux windows load the same flake-based .envrc at
-  # once, so stay on 3.1.2. resholve builds nix-direnv in two stages, so the
-  # older source has to go into the inner (unresholved) derivation too.
-  useNixDirenv312 =
-    drv:
-    drv.overrideAttrs (_: {
-      version = "3.1.2";
-      src = pkgs.fetchFromGitHub {
-        owner = "nix-community";
-        repo = "nix-direnv";
-        rev = "3.1.2";
-        hash = "sha256-3qT5mSqHi+0cskdoOGPVbuSzkoWtwOHBVXUOL84dAM8=";
-      };
-    });
-  nixDirenv = pkgs.nix-direnv.override { nix = config.nix.package; };
-  nixDirenvPinned = (useNixDirenv312 nixDirenv).overrideAttrs (_: {
-    src = useNixDirenv312 nixDirenv.unresholved;
-  });
 in
 {
   imports = [
@@ -111,10 +91,7 @@ in
   programs.direnv = {
     enable = true;
     enableFishIntegration = true;
-    nix-direnv = {
-      enable = true;
-      package = nixDirenvPinned;
-    };
+    nix-direnv.enable = true;
   };
 
   # dotbox comes from the flake input pinned in flake.lock, so the dotfiles are
