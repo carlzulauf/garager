@@ -1,6 +1,5 @@
 class Garager::TriggerClient < OptStruct.new
   option :logger, -> { Logger.new(STDOUT) }
-  option :image_interval, 30 # seconds
   option :status_interval, 30 # seconds
   attr_reader :control_client, :triggers, :garage, :timer
 
@@ -12,7 +11,6 @@ class Garager::TriggerClient < OptStruct.new
 
   def run
     @running = true
-    @last_image_at = Time.now - image_interval
     @last_status_at = Time.now - status_interval
     start
     while @running
@@ -20,16 +18,9 @@ class Garager::TriggerClient < OptStruct.new
       if name
         public_send(name, *params)
       else
-        update_camera if @last_image_at + image_interval < Time.now
         update_presumed_state if @last_status_at + status_interval < Time.now
       end
     end
-  end
-
-  def update_camera
-    return if @last_image_at && garage.test_image?
-    status_image(:camera, garage.capture)
-    @last_image_at = Time.now
   end
 
   def update_presumed_state
@@ -45,23 +36,8 @@ class Garager::TriggerClient < OptStruct.new
     control_client.update_status(name, value)
   end
 
-  def status_image(name, path)
-    control_client.update_status_image(name, path)
-  end
-
   def toggle
     status(:presumed_state, garage.toggle)
-    info "Updating camera for start of garage action"
-    update_camera
-    unless @camera_timer and @camera_timer.alive?
-      @camera_timer = Thread.new do
-        sleep 10
-        if Time.now - @last_image_at > 10
-          info "Updating camera to show completed garage action"
-          update_camera
-        end
-      end
-    end
   end
 
   def stop

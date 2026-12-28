@@ -36,20 +36,6 @@ module Garager
       # The relay must be driven high before the first press, or it sticks half-on
       run "#{command} --hold"
       triggers.push([:status, :presumed_state, presumed])
-      triggers.push([:status_image, :camera, capture])
-    end
-
-    def capture
-      path = ENV["GARAGER_CAPTURE_PATH"] || CONFIG_DATA["capture_path"]
-      path && File.exist?(path) ? path : test_image
-    end
-
-    def test_image
-      File.join(ROOT_DIR, "doc", "test.jpg")
-    end
-
-    def test_image?
-      capture == test_image
     end
 
     def toggle
@@ -81,7 +67,6 @@ module Garager
     def setup
       logger.info "FakeGarage#setup"
       triggers.push([:status, :presumed_state, presumed])
-      triggers.push([:status_image, :camera, capture])
     end
 
     def toggle

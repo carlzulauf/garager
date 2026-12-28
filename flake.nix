@@ -34,7 +34,6 @@
             deviceId = "garager";
             timeZone = "UTC";
             gpioLine = "GPIO17";
-            camera = false;
           };
     in
     {

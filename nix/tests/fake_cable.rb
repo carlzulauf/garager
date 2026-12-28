@@ -29,6 +29,7 @@ app = lambda do |request|
       summary = inner.except("capabilities").transform_values do |v|
         v.is_a?(String) && v.size > 40 ? "#{v[0, 10]}...(#{v.size} bytes)" : v
       end
+      summary["capabilities"] = inner["capabilities"].map { _1["name"] } if inner["capabilities"]
       puts "received #{data['command']} #{summary.to_json}"
       if data["command"] == "subscribe"
         send.({ type: "confirm_subscription", identifier: identifier })

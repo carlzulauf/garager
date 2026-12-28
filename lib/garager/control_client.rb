@@ -114,18 +114,6 @@ module Garager
       send_message(command: "message", data: update, identifier: channel_id)
     end
 
-    # Safe to call from any thread
-    def update_status_image(name, path)
-      data = [File.binread(path)].pack("m")
-      update = {
-        action: "update_status_image",
-        name:   name,
-        image:  data,
-        ext:    File.extname(path).delete_prefix("."),
-      }.to_json
-      send_message(command: "message", data: update, identifier: channel_id)
-    end
-
     private
 
     def log(msg, context = nil, level: :info)

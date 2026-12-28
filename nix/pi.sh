@@ -114,7 +114,7 @@ cmd_setup() {
     [[ "$reply" =~ ^[Yy] ]] || exit 0
   fi
 
-  local hostname ssid password admin_user admin_password_hash key_path server_uri device_id tz camera gpio_line
+  local hostname ssid password admin_user admin_password_hash key_path server_uri device_id tz gpio_line
   hostname="$(ask "Hostname" garager)"
   ssid="$(ask "Wifi network name (SSID)")"
   # Shown as typed, so typos are easy to spot
@@ -140,15 +140,6 @@ cmd_setup() {
   device_id="$(ask "Device name shown on the control server" "$hostname")"
   tz="$(ask "Time zone" "$(timedatectl show -p Timezone --value 2>/dev/null || echo UTC)")"
   gpio_line="$(ask "GPIO line wired to the relay" GPIO17)"
-  camera="$(ask "Camera: none, usb (webcam), or module (Pi camera module v1/v2)" none)"
-  case "$camera" in
-    none) camera=false ;;
-    usb | module) camera="\"$camera\"" ;;
-    *)
-      echo "Unknown camera: $camera" >&2
-      exit 1
-      ;;
-  esac
 
   mkdir -p "$(dirname "$settings")"
   (
@@ -164,7 +155,6 @@ cmd_setup() {
       --arg device_id "$device_id" \
       --arg tz "$tz" \
       --arg gpio_line "$gpio_line" \
-      --argjson camera "$camera" \
       '{
         hostname: $hostname,
         wifiSsid: $ssid,
@@ -175,8 +165,7 @@ cmd_setup() {
         serverUri: $server_uri,
         deviceId: $device_id,
         timeZone: $tz,
-        gpioLine: $gpio_line,
-        camera: $camera
+        gpioLine: $gpio_line
       }' >"$settings"
   )
   echo "Wrote config/pi.json. Next: nix run .#pi -- image"
@@ -297,7 +286,7 @@ cmd_pubkey() {
 cmd_logs() {
   local host
   host="$(target_host "${1:-}")"
-  ssh "${ssh_opts[@]}" "$host" journalctl -u garager -u garager-camera -f
+  ssh "${ssh_opts[@]}" "$host" journalctl -u garager -f
 }
 
 command="${1:-}"

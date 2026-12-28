@@ -74,23 +74,6 @@ A Pi set up before admin users existed only accepts root logins. Add the admin u
 
 The relay's control input goes to GPIO17 (physical pin 11), which is the default. The relay is active-low: garager pulls the line low for half a second to "press" the button. The line has to be driven high before the first press, or the relay sits half-on (its LED glows dim) and ignores presses, so garager drives it high on startup and keeps holding it high between presses. To use a different line, change it during `setup` or edit `gpioLine` in `config/pi.json` and redeploy.
 
-### Camera
-
-If you choose a camera during setup, the Pi captures a snapshot from `/dev/video0` every 10 seconds and sends it to the control server. With no camera, the server shows a placeholder image.
-
-- `usb`: USB (UVC) webcams.
-- `module`: the Raspberry Pi camera module v1 (OV5647) or v2 (IMX219), using the GPU firmware's legacy camera stack. The v3 and HQ camera modules need the newer libcamera stack, which isn't supported.
-
-The `module` option changes the firmware's `config.txt`, which only `image` writes. `deploy` doesn't update it. To switch a running Pi to the camera module without reflashing, set `"camera": "module"` in `config/pi.json`, run `deploy`, and then:
-
-```sh
-ssh <admin>@garager.local
-sudo -i
-mount /dev/disk/by-label/FIRMWARE /mnt
-printf '\n[all]\nstart_x=1\ngpu_mem=128\n' >> /mnt/config.txt
-umount /mnt && reboot
-```
-
 ## Using the NixOS module elsewhere
 
 The flake exports `nixosModules.default`, which adds `services.garager`:
@@ -104,7 +87,6 @@ The flake exports `nixosModules.default`, which adds `services.garager`:
     serverUri = "wss://example.com/cable";
     deviceId = "garage";
     gpioLine = "GPIO17";
-    camera.enable = false;
   };
 }
 ```
@@ -126,4 +108,4 @@ After changing the `Gemfile`, run `bundle lock` and then `bundix` to regenerate 
 
 `nix flake check` builds the package and boots a VM that runs the NixOS module against the fake control server.
 
-Config values can be overridden with environment variables: `GARAGER_SERVER_URI`, `GARAGER_DEVICE_ID`, `GARAGER_CAPTURE_PATH`, `GARAGER_CONFIG_DIR`, `GARAGER_GPIO_LINE` and `GARAGER_DEBUG`.
+Config values can be overridden with environment variables: `GARAGER_SERVER_URI`, `GARAGER_DEVICE_ID`, `GARAGER_CONFIG_DIR`, `GARAGER_GPIO_LINE` and `GARAGER_DEBUG`.

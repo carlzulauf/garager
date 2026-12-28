@@ -35,7 +35,6 @@ stdenv.mkDerivation {
       ../bin
       ../config/env.rb
       ../lib
-      ../doc/test.jpg
       ../Gemfile
       ../Gemfile.lock
     ];
